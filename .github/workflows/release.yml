@@ -1,0 +1,47 @@
+name: release
+on:
+  push:
+    tags: ["cliente-v*", "conductor-v*"]
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/validar_release.py
+  android:
+    needs: validar
+    runs-on: ubuntu-latest
+    environment: produccion          # exige aprobación manual
+    env:
+      BUILD_NUMBER: ${{ github.run_number }}
+      KEYSTORE_PATH: ${{ github.workspace }}/upload.jks
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      SUPPLY_JSON_KEY_DATA: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: "3.3", bundler-cache: true }
+      - run: echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > upload.jks
+      - run: bundle exec fastlane android release app:${GITHUB_REF_NAME%-v*}
+  ios:
+    needs: validar
+    runs-on: macos-26                # Xcode 26
+    environment: produccion
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY: ${{ secrets.ASC_KEY }}
+      MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+      MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
+      MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_AUTH }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: "3.3", bundler-cache: true }
+      - run: bundle exec fastlane ios beta app:${GITHUB_REF_NAME%-v*}

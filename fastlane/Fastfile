@@ -1,0 +1,31 @@
+def gradle_aab(app)
+  gradle(project_dir: "apps/#{app}/android", task: "bundle", build_type: "Release")
+end
+
+def ios_ipa(app)
+  setup_ci
+  app_store_connect_api_key(key_id: ENV["ASC_KEY_ID"],
+    issuer_id: ENV["ASC_ISSUER_ID"], key_content: ENV["ASC_KEY"])
+  match(type: "appstore", app_identifier: "mx.logiruta.#{app}", readonly: true)
+  build_app(project: "apps/#{app}/ios/App.xcodeproj", scheme: "App",
+    export_method: "app-store")
+end
+
+platform :android do
+  lane :beta do |o|
+    gradle(project_dir: "apps/#{o[:app]}/android", task: "assemble", build_type: "Release")
+    firebase_app_distribution(app: ENV["FIREBASE_APP_ID"], groups: "qa")
+  end
+  lane :release do |o|
+    gradle_aab(o[:app])
+    upload_to_play_store(package_name: "mx.logiruta.#{o[:app]}",
+      track: "internal", release_status: "draft")
+  end
+end
+
+platform :ios do
+  lane :beta do |o|
+    ios_ipa(o[:app])
+    upload_to_testflight(skip_waiting_for_build_processing: true)
+  end
+end
