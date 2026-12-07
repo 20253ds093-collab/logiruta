@@ -1,0 +1,10 @@
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+key.properties
+.env
+google-services.json
+GoogleService-Info.plist
+build/
