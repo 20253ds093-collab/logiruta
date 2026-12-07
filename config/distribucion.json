@@ -1,0 +1,6 @@
+{
+  "cliente":   {"android": "google_play_publico", "ios": "app_store_publico",
+                "privacidad": "docs/politica-privacidad.md"},
+  "conductor": {"android": "managed_google_play_privado", "ios": "custom_app_privada",
+                "privacidad": "docs/politica-privacidad.md"}
+}
