@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+  <key>CFBundleIdentifier</key><string>mx.logiruta.conductor</string>
+  <key>CFBundleShortVersionString</key><string>1.0.0</string>
+  <key>NSLocationWhenInUseUsageDescription</key>
+  <string>Registramos tu ubicación durante la ruta activa para actualizar las entregas.</string>
+  <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+  <string>Durante tu turno seguimos la ruta aunque bloquees el teléfono.</string>
+  <key>NSCameraUsageDescription</key>
+  <string>La cámara se usa para fotografiar la evidencia de entrega.</string>
+  <key>UIBackgroundModes</key><array><string>location</string></array>
+</dict></plist>
